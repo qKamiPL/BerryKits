@@ -1,0 +1,24 @@
+name: BerryKits
+version: 1.0.0
+main: pl.berrysmp.berrykits.BerryKitsPlugin
+api-version: '1.21.11'
+author: BerrySMP
+description: Kit system with GUI, cooldowns and permissions for Paper 1.21.11
+folia-supported: false
+
+commands:
+  kit:
+    description: Opens the kits menu or claims a kit.
+    usage: /kit [nazwa|create|delete|setcooldown|permission|icon|give|reload]
+    aliases: [kits]
+
+permissions:
+  berrykits.use:
+    description: Allows players to open the kits menu and claim kits.
+    default: true
+  berrykits.admin:
+    description: Allows managing kits.
+    default: op
+  berrykits.bypasscooldown:
+    description: Bypasses kit cooldowns.
+    default: op
