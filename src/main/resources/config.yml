@@ -1,0 +1,27 @@
+settings:
+  gui-title: '&8BerryKits &7» &fWybierz kit'
+  default-icon: CHEST
+
+messages:
+  prefix: '&8[&bBerryKits&8] &7'
+  no-permission: '&cNie masz uprawnień do tej komendy lub kitu.'
+  players-only: '&cTej komendy może użyć tylko gracz.'
+  no-kits: '&cNie utworzono jeszcze żadnych kitów.'
+  player-not-found: '&cNie znaleziono gracza &f{player}&c.'
+  invalid-material: '&cNieprawidłowy materiał. Podaj nazwę materiału Minecraft.'
+  overflow-dropped: '&eNie było miejsca w ekwipunku — nadmiarowe przedmioty upuszczono obok Ciebie.'
+  kit-created: '&aUtworzono kit &f{kit}&a.'
+  kit-deleted: '&aUsunięto kit &f{kit}&a.'
+  kit-not-found: '&cNie znaleziono kitu &f{kit}&c.'
+  kit-exists: '&cKit o takiej nazwie już istnieje.'
+  kit-received: '&aOdebrano kit &f{kit}&a!'
+  kit-given: '&aDano kit &f{kit}&a graczowi &f{player}&a.'
+  kit-given-by-admin: '&aOtrzymałeś kit &f{kit}&a od administratora.'
+  cooldown: '&cTen kit będzie dostępny za &f{time}&c.'
+  cooldown-updated: '&aZmieniono cooldown kitu &f{kit}&a na &f{time}&a.'
+  permission-updated: '&aUstawiono uprawnienie kitu &f{kit}&a: &f{permission}&a.'
+  icon-updated: '&aZmieniono ikonę kitu &f{kit}&a na &f{material}&a.'
+  reloaded: '&aPrzeładowano kity i konfigurację.'
+  invalid-duration: '&cNieprawidłowy czas. Przykład: 30s, 15m, 2h, 1d.'
+  invalid-name: '&cNazwa może zawierać tylko litery, cyfry, _ i -.'
+  usage: '&7Użycie: &f/kit | /kit <nazwa> | /kit create <nazwa> [czas] | /kit delete <nazwa> | /kit setcooldown <nazwa> <czas> | /kit permission <nazwa> <uprawnienie> | /kit icon <nazwa> <MATERIAL> | /kit give <gracz> <nazwa> | /kit reload'
