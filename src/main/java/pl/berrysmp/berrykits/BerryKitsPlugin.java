@@ -233,12 +233,12 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
             try {
                 slot = Integer.parseInt(args[2]);
             } catch (NumberFormatException exception) {
-                send(sender, "invalid-slot");
+                send(sender, "invalid-slot", "{max}", String.valueOf(getGuiSize() - 10));
                 return true;
             }
             int kitsPerPage = getGuiSize() - 9;
             if (slot < 0 || slot >= kitsPerPage) {
-                send(sender, "invalid-slot");
+                send(sender, "invalid-slot", "{max}", String.valueOf(kitsPerPage - 1));
                 return true;
             }
             kits.set("kits." + name + ".slot", slot);
