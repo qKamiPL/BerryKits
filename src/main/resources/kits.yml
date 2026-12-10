@@ -1,0 +1,3 @@
+# Kity utworzone komendą /kit create <nazwa> [cooldown].
+# Przykład cooldownu: 30s, 15m, 2h, 1d. Wartość 0 oznacza brak cooldownu.
+kits: {}
