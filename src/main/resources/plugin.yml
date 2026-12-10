@@ -9,7 +9,7 @@ folia-supported: false
 commands:
   kit:
     description: Opens the kits menu or claims a kit.
-    usage: /kit [nazwa|create|delete|setcooldown|permission|icon|give|reload]
+    usage: /kit [nazwa|create|delete|setcooldown|permission|icon|setslot|setsize|give|reload]
     aliases: [kits]
 
 permissions:
