@@ -1,6 +1,8 @@
 settings:
   gui-title: '&8BerryKits &7» &fWybierz kit'
   default-icon: CHEST
+  # Dozwolone rozmiary: 27, 36, 45 lub 54.
+  gui-size: 54
 
 messages:
   prefix: '&8[&bBerryKits&8] &7'
@@ -23,5 +25,9 @@ messages:
   icon-updated: '&aZmieniono ikonę kitu &f{kit}&a na &f{material}&a.'
   reloaded: '&aPrzeładowano kity i konfigurację.'
   invalid-duration: '&cNieprawidłowy czas. Przykład: 30s, 15m, 2h, 1d.'
-  invalid-name: '&cNazwa może zawierać tylko litery, cyfry, _ i -.'
-  usage: '&7Użycie: &f/kit | /kit <nazwa> | /kit create <nazwa> [czas] | /kit delete <nazwa> | /kit setcooldown <nazwa> <czas> | /kit permission <nazwa> <uprawnienie> | /kit icon <nazwa> <MATERIAL> | /kit give <gracz> <nazwa> | /kit reload'
+  invalid-name: '&cNazwa może zawierać tylko litery, cyfry, _, + i -.'
+  invalid-slot: '&cNieprawidłowy slot. Dla obecnego rozmiaru GUI wybierz numer od 0 do {max}.'
+  slot-updated: '&aUstawiono pozycję ikony kitu &f{kit}&a na slot &f{slot}&a.'
+  invalid-gui-size: '&cDozwolone rozmiary GUI to: 27, 36, 45 i 54.'
+  gui-size-updated: '&aRozmiar GUI kitów zmieniono na &f{size} &aslotów.'
+  usage: '&7Użycie: &f/kit | /kit <nazwa> | /kit create <nazwa> [czas] | /kit delete <nazwa> | /kit setcooldown <nazwa> <czas> | /kit permission <nazwa> <uprawnienie> | /kit icon <nazwa> <MATERIAL> | /kit setslot <nazwa> <slot> | /kit setsize <27|36|45|54> | /kit give <gracz> <nazwa> | /kit reload'
