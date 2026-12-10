@@ -22,5 +22,5 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: BerryKits-1.0.0
-          path: target/BerryKits-1.0.0.jar
+          name: BerryKits-1.1.0
+          path: target/BerryKits-1.1.0.jar
