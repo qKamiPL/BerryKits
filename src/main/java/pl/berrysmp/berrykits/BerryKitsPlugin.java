@@ -28,8 +28,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,12 +40,7 @@ import java.util.stream.Collectors;
 
 public final class BerryKitsPlugin extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final int GUI_SIZE = 54;
-    private static final int KITS_PER_PAGE = 45;
-    private static final int PREVIOUS_SLOT = 45;
-    private static final int PAGE_SLOT = 49;
-    private static final int CLOSE_SLOT = 50;
-    private static final int NEXT_SLOT = 53;
+    private static final List<Integer> ALLOWED_GUI_SIZES = List.of(27, 36, 45, 54);
     private static final Pattern DURATION_PATTERN =
             Pattern.compile("^(\\d+)([smhd]?)$", Pattern.CASE_INSENSITIVE);
 
@@ -223,6 +221,52 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
             return true;
         }
 
+        if (sub.equals("setslot")) {
+            if (!hasPermission(sender, "berrykits.admin")) return true;
+            if (args.length != 3) return usage(sender);
+            String name = normalizeKitName(args[1]);
+            if (!kits.contains("kits." + name)) {
+                send(sender, "kit-not-found", "{kit}", name);
+                return true;
+            }
+            int slot;
+            try {
+                slot = Integer.parseInt(args[2]);
+            } catch (NumberFormatException exception) {
+                send(sender, "invalid-slot");
+                return true;
+            }
+            int kitsPerPage = getGuiSize() - 9;
+            if (slot < 0 || slot >= kitsPerPage) {
+                send(sender, "invalid-slot");
+                return true;
+            }
+            kits.set("kits." + name + ".slot", slot);
+            saveKits();
+            send(sender, "slot-updated", "{kit}", name, "{slot}", String.valueOf(slot));
+            return true;
+        }
+
+        if (sub.equals("setsize")) {
+            if (!hasPermission(sender, "berrykits.admin")) return true;
+            if (args.length != 2) return usage(sender);
+            int size;
+            try {
+                size = Integer.parseInt(args[1]);
+            } catch (NumberFormatException exception) {
+                send(sender, "invalid-gui-size");
+                return true;
+            }
+            if (!ALLOWED_GUI_SIZES.contains(size)) {
+                send(sender, "invalid-gui-size");
+                return true;
+            }
+            getConfig().set("settings.gui-size", size);
+            saveConfig();
+            send(sender, "gui-size-updated", "{size}", String.valueOf(size));
+            return true;
+        }
+
         if (sub.equals("give")) {
             if (!hasPermission(sender, "berrykits.admin")) return true;
             if (args.length != 3) return usage(sender);
@@ -378,6 +422,18 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
         }
     }
 
+    private int getGuiSize() {
+        int configured = getConfig().getInt("settings.gui-size", 54);
+        return ALLOWED_GUI_SIZES.contains(configured) ? configured : 54;
+    }
+
+    private int findFreeKitSlot(Map<Integer, String> occupied, int kitsPerPage) {
+        for (int slot = 0; slot < kitsPerPage; slot++) {
+            if (!occupied.containsKey(slot)) return slot;
+        }
+        return -1;
+    }
+
     private void openKitGui(Player player, int page) {
         List<String> names = getKitNames();
         if (names.isEmpty()) {
@@ -385,18 +441,21 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
             return;
         }
 
-        int maxPage = Math.max(0, (names.size() - 1) / KITS_PER_PAGE);
+        int guiSize = getGuiSize();
+        int kitsPerPage = guiSize - 9;
+        int maxPage = Math.max(0, (names.size() - 1) / kitsPerPage);
         int safePage = Math.max(0, Math.min(page, maxPage));
-        KitMenuHolder holder = new KitMenuHolder(safePage);
+        KitMenuHolder holder = new KitMenuHolder(safePage, guiSize);
         String title = color(getConfig().getString("settings.gui-title", "&8BerryKits &7» &fWybierz kit"));
-        Inventory inventory = Bukkit.createInventory(holder, GUI_SIZE, title);
+        Inventory inventory = Bukkit.createInventory(holder, guiSize, title);
         holder.setInventory(inventory);
 
         ItemStack filler = menuItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
-        for (int slot = 0; slot < GUI_SIZE; slot++) inventory.setItem(slot, filler.clone());
+        for (int slot = 0; slot < guiSize; slot++) inventory.setItem(slot, filler.clone());
 
-        int start = safePage * KITS_PER_PAGE;
-        int end = Math.min(start + KITS_PER_PAGE, names.size());
+        int start = safePage * kitsPerPage;
+        int end = Math.min(start + kitsPerPage, names.size());
+        Map<Integer, String> occupied = new LinkedHashMap<>();
 
         for (int index = start; index < end; index++) {
             String name = names.get(index);
@@ -428,20 +487,33 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
                 lore.add("&eKliknij, aby odebrać kit.");
             }
 
-            inventory.setItem(index - start, menuItem(icon, displayName, lore));
+            int desiredSlot = kits.getInt(path + ".slot", index - start);
+            if (desiredSlot < 0 || desiredSlot >= kitsPerPage || occupied.containsKey(desiredSlot)) {
+                desiredSlot = findFreeKitSlot(occupied, kitsPerPage);
+            }
+            if (desiredSlot < 0) continue;
+
+            occupied.put(desiredSlot, name);
+            holder.addKit(desiredSlot, name);
+            inventory.setItem(desiredSlot, menuItem(icon, displayName, lore));
         }
 
+        int previousSlot = guiSize - 9;
+        int pageSlot = guiSize - 5;
+        int closeSlot = guiSize - 4;
+        int nextSlot = guiSize - 1;
+
         if (safePage > 0) {
-            inventory.setItem(PREVIOUS_SLOT,
+            inventory.setItem(previousSlot,
                     menuItem(Material.ARROW, "&ePoprzednia strona", List.of("&7Kliknij, aby wrócić.")));
         }
-        inventory.setItem(PAGE_SLOT, menuItem(Material.PAPER,
+        inventory.setItem(pageSlot, menuItem(Material.PAPER,
                 "&bStrona " + (safePage + 1) + "/" + (maxPage + 1),
-                List.of("&7Liczba kitów: &f" + names.size())));
-        inventory.setItem(CLOSE_SLOT,
+                List.of("&7Liczba kitów: &f" + names.size(), "&7Rozmiar GUI: &f" + guiSize)));
+        inventory.setItem(closeSlot,
                 menuItem(Material.BARRIER, "&cZamknij", List.of("&7Kliknij, aby zamknąć menu.")));
         if (safePage < maxPage) {
-            inventory.setItem(NEXT_SLOT,
+            inventory.setItem(nextSlot,
                     menuItem(Material.ARROW, "&eNastępna strona", List.of("&7Kliknij, aby przejść dalej.")));
         }
 
@@ -457,25 +529,26 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
         if (event.getClickedInventory() != event.getView().getTopInventory()) return;
 
         int slot = event.getRawSlot();
-        if (slot == CLOSE_SLOT) {
+        int previousSlot = holder.guiSize() - 9;
+        int closeSlot = holder.guiSize() - 4;
+        int nextSlot = holder.guiSize() - 1;
+
+        if (slot == closeSlot) {
             player.closeInventory();
             return;
         }
-        if (slot == PREVIOUS_SLOT) {
+        if (slot == previousSlot) {
             openKitGui(player, holder.page() - 1);
             return;
         }
-        if (slot == NEXT_SLOT) {
+        if (slot == nextSlot) {
             openKitGui(player, holder.page() + 1);
             return;
         }
-        if (slot < 0 || slot >= KITS_PER_PAGE) return;
 
-        List<String> names = getKitNames();
-        int index = holder.page() * KITS_PER_PAGE + slot;
-        if (index >= names.size()) return;
+        String selectedKit = holder.kitAt(slot);
+        if (selectedKit == null) return;
 
-        String selectedKit = names.get(index);
         player.closeInventory();
         claimKit(player, selectedKit);
     }
@@ -512,7 +585,8 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
     }
 
     private String getKitPermission(String name) {
-        return "berrykits.kit." + name.toLowerCase(Locale.ROOT);
+        // Plus is allowed in kit names, but the default Bukkit permission node uses "plus".
+        return "berrykits.kit." + name.toLowerCase(Locale.ROOT).replace("+", "plus");
     }
 
     private String normalizeKitName(String name) {
@@ -520,7 +594,7 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
     }
 
     private boolean isValidKitName(String name) {
-        return name.matches("[a-z0-9_-]+");
+        return name.matches("[a-z0-9_+\\-]+");
     }
 
     private Long parseDuration(String input) {
@@ -604,7 +678,8 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
         if (args.length == 1) {
             List<String> values = new ArrayList<>(getKitNames());
             if (sender.hasPermission("berrykits.admin")) {
-                values.addAll(List.of("create", "delete", "setcooldown", "permission", "icon", "give", "reload"));
+                values.addAll(List.of("create", "delete", "setcooldown", "permission", "icon",
+                        "setslot", "setsize", "give", "reload"));
             }
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return values.stream()
@@ -616,7 +691,7 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
         if (!sender.hasPermission("berrykits.admin")) return List.of();
 
         if (args.length == 2 &&
-                List.of("delete", "setcooldown", "permission", "icon").contains(args[0].toLowerCase(Locale.ROOT))) {
+                List.of("delete", "setcooldown", "permission", "icon", "setslot").contains(args[0].toLowerCase(Locale.ROOT))) {
             String prefix = args[1].toLowerCase(Locale.ROOT);
             return getKitNames().stream().filter(name -> name.startsWith(prefix)).toList();
         }
@@ -634,6 +709,12 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
             return getKitNames().stream().filter(name -> name.startsWith(prefix)).toList();
         }
 
+        if (args.length == 2 && args[0].equalsIgnoreCase("setsize")) {
+            String prefix = args[1];
+            return ALLOWED_GUI_SIZES.stream().map(String::valueOf)
+                    .filter(value -> value.startsWith(prefix)).toList();
+        }
+
         if (args.length == 3 && args[0].equalsIgnoreCase("icon")) {
             String prefix = args[2].toUpperCase(Locale.ROOT);
             return Arrays.stream(Material.values())
@@ -644,19 +725,42 @@ public final class BerryKitsPlugin extends JavaPlugin implements Listener, Comma
                     .toList();
         }
 
+        if (args.length == 3 && args[0].equalsIgnoreCase("setslot")) {
+            String prefix = args[2];
+            int kitsPerPage = getGuiSize() - 9;
+            List<String> values = new ArrayList<>();
+            for (int slot = 0; slot < kitsPerPage; slot++) values.add(String.valueOf(slot));
+            return values.stream().filter(value -> value.startsWith(prefix)).toList();
+        }
+
         return List.of();
     }
 
     private static final class KitMenuHolder implements InventoryHolder {
         private final int page;
+        private final int guiSize;
+        private final Map<Integer, String> kitSlots = new HashMap<>();
         private Inventory inventory;
 
-        private KitMenuHolder(int page) {
+        private KitMenuHolder(int page, int guiSize) {
             this.page = page;
+            this.guiSize = guiSize;
         }
 
         private int page() {
             return page;
+        }
+
+        private int guiSize() {
+            return guiSize;
+        }
+
+        private void addKit(int slot, String name) {
+            kitSlots.put(slot, name);
+        }
+
+        private String kitAt(int slot) {
+            return kitSlots.get(slot);
         }
 
         private void setInventory(Inventory inventory) {
