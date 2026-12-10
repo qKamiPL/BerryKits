@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>pl.berrysmp</groupId>
     <artifactId>BerryKits</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>BerryKits</name>
     <description>Configurable kit plugin for Paper 1.21.11</description>
     <properties>
@@ -27,7 +27,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>BerryKits-1.0.0</finalName>
+        <finalName>BerryKits-1.1.0</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
