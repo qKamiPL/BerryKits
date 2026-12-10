@@ -1,4 +1,4 @@
-# BerryKits 1.0.0
+# BerryKits 1.1.0
 
 Plugin na kity dla **Paper 1.21.11** i Java 21. Zestawy tworzysz w grze ze swojego ekwipunku, a gracze odbierają je przez GUI lub komendę.
 
@@ -66,8 +66,8 @@ Przykład LuckPerms:
 
 ## Budowanie
 
-GitHub Actions buduje plik `BerryKits-1.0.0.jar` z JDK 21 i Maven. Po udanym buildzie pobierz artifact `BerryKits-1.0.0` z zakładki Actions.
+GitHub Actions buduje plik `BerryKits-1.1.0.jar` z JDK 21 i Maven. Po udanym buildzie pobierz artifact `BerryKits-1.1.0` z zakładki Actions.
 
 ## Instalacja
 
-Wgraj `BerryKits-1.0.0.jar` do folderu `plugins` serwera Paper 1.21.11 i zrestartuj serwer. Nie wrzucaj ZIP-a ze źródłami do `plugins`.
+Wgraj `BerryKits-1.1.0.jar` do folderu `plugins` serwera Paper 1.21.11 i zrestartuj serwer. Nie wrzucaj ZIP-a ze źródłami do `plugins`.
